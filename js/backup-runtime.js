@@ -371,6 +371,13 @@
 
   function boot() {
     try { if (!EDIT) linkNonpay(); } catch (e) {}
+    // 예전(캐시된) 페이지에서 imweb 모달 주소(?modal_menu=...)로 넘어온 경우 → 바로 비급여 안내를 연다
+    try {
+      if (!EDIT && /[?&]modal_menu=m202603107cdc302692363/.test(location.search)) {
+        if (history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+        openNonpay();
+      }
+    } catch (e) {}
     try { if (!EDIT) fixMaps(); } catch (e) {}
     configPromise.then(function (cfg) {
       applyOverrides(cfg);
