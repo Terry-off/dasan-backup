@@ -38,6 +38,9 @@ for src in tools/source-pages/*.html; do
     #  (대표자 이메일 · "호스팅 제공자: (주)아임웹" 표기)
     s{<div class="footer-company-info">.*?</div>}{}gs;
 
+    # ---- 하단 "비급여진료안내" : imweb 모달 대신 자체 비급여 안내 페이지(nonpay.html)를 새 창으로 ----
+    s{href="[^"]*modal_menu=m202603107cdc302692363"}{href="/nonpay.html" target="_blank"}g;
+
     # ---- 외부 추적/분석/CRM 스크립트 제거 ----
     s{<script[^>]*\bsrc=["\x27][^"\x27]*(?:crm-onsite|crm\.imweb|wcslog|googletagmanager|google-analytics|connect\.facebook|channel\.io)[^"\x27]*["\x27][^>]*>\s*</script>}{}gs;
     s{<script[^>]*>(?:(?!</script>).)*?(?:crm-onsite\.imweb\.me|static-cdn\.crm\.imweb\.me|wcs\.naver\.net|_wcs_do|gtag\()(?:(?!</script>).)*?</script>}{}gs;

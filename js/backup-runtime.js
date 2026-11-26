@@ -332,7 +332,45 @@
   /* ============================================================
    *  부팅
    * ============================================================ */
+  /* ---------- 하단 "비급여진료안내" → 새 창(팝업)으로 비급여 안내 표 ---------- */
+  var NONPAY_URL = BASE + 'nonpay.html';
+  function openNonpay(e) {
+    if (e) e.preventDefault();
+    var w = Math.min(1000, screen.availWidth - 40), h = Math.min(920, screen.availHeight - 60);
+    var l = Math.max(0, Math.round((screen.availWidth - w) / 2)), t = Math.max(0, Math.round((screen.availHeight - h) / 2));
+    var win = window.open(NONPAY_URL, 'dasan_nonpay',
+      'popup=yes,toolbar=no,menubar=no,location=no,status=no,scrollbars=yes,resizable=yes,' +
+      'width=' + w + ',height=' + h + ',left=' + l + ',top=' + t);
+    if (win) win.focus(); else location.href = NONPAY_URL; // 팝업 차단 시 같은 창으로
+  }
+  function linkNonpay() {
+    // 1) 원본 imweb 모달 링크
+    var as = document.querySelectorAll('a[href*="modal_menu="], a[href$="nonpay.html"]');
+    for (var i = 0; i < as.length; i++) {
+      if (!/비급여/.test(as[i].textContent)) continue;
+      as[i].setAttribute('href', NONPAY_URL);
+      as[i].setAttribute('target', '_blank');
+      as[i].setAttribute('rel', 'noopener');
+      as[i].addEventListener('click', openNonpay);
+    }
+    // 2) 링크 없이 글자만 있는 푸터("비급여진료안내")도 링크로 감싼다
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.indexOf('비급여진료안내') !== -1 && !(n.parentNode.closest && n.parentNode.closest('a,script,style,textarea'))) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var idx = node.nodeValue.indexOf('비급여진료안내');
+      var rest = node.splitText(idx); rest.splitText('비급여진료안내'.length);
+      var a = document.createElement('a');
+      a.href = NONPAY_URL; a.target = '_blank'; a.rel = 'noopener';
+      a.style.color = 'inherit'; a.style.cursor = 'pointer';
+      a.addEventListener('click', openNonpay);
+      rest.parentNode.replaceChild(a, rest); a.appendChild(rest);
+    });
+  }
+
   function boot() {
+    try { if (!EDIT) linkNonpay(); } catch (e) {}
     try { if (!EDIT) fixMaps(); } catch (e) {}
     configPromise.then(function (cfg) {
       applyOverrides(cfg);
